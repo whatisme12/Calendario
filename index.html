@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<title>XAERTH Calendar 2026</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#0b0b12;
+color:white;
+text-align:center;
+}
+
+input,button{
+padding:10px;
+margin:5px;
+}
+
+button{
+background:#7c5cff;
+border:none;
+color:white;
+cursor:pointer;
+}
+
+table{
+margin:auto;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+td,th{
+border:1px solid #444;
+padding:8px;
+width:40px;
+height:40px;
+cursor:pointer;
+}
+
+td:hover{
+background:#333;
+}
+
+#calendar{
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>XAERTH Calendar 2026</h1>
+
+<div id="login">
+
+<h2>Crear cuenta o iniciar sesión</h2>
+
+<input id="user" placeholder="Usuario">
+<input id="pass" type="password" placeholder="Contraseña">
+
+<br>
+
+<button onclick="register()">Registrarse</button>
+<button onclick="login()">Entrar</button>
+
+</div>
+
+<div id="app" style="display:none">
+
+<h2 id="welcome"></h2>
+
+<button onclick="logout()">Cerrar sesión</button>
+
+<h3>Agregar evento</h3>
+
+<input type="date" id="date">
+<input id="event" placeholder="Evento">
+
+<button onclick="saveEvent()">Guardar</button>
+
+<button onclick="exportEvents()">Exportar para compartir</button>
+
+<div id="events"></div>
+
+<div id="calendar"></div>
+
+</div>
+
+<script>
+
+let currentUser=null;
+
+function register(){
+
+let user=document.getElementById("user").value;
+let pass=document.getElementById("pass").value;
+
+if(!user||!pass){
+alert("Completa los datos");
+return;
+}
+
+localStorage.setItem("user_"+user,pass);
+
+alert("Cuenta creada");
+
+}
+
+function login(){
+
+let user=document.getElementById("user").value;
+let pass=document.getElementById("pass").value;
+
+let saved=localStorage.getItem("user_"+user);
+
+if(saved===pass){
+
+currentUser=user;
+
+document.getElementById("login").style.display="none";
+document.getElementById("app").style.display="block";
+document.getElementById("welcome").innerText="Bienvenido "+user;
+
+loadEvents();
+createCalendar();
+
+}else{
+
+alert("Usuario o contraseña incorrectos");
+
+}
+
+}
+
+function logout(){
+
+location.reload();
+
+}
+
+function saveEvent(){
+
+let date=document.getElementById("date").value;
+let event=document.getElementById("event").value;
+
+if(!date||!event)return;
+
+let key="events_"+currentUser;
+
+let events=JSON.parse(localStorage.getItem(key)||"[]");
+
+events.push({date,event});
+
+localStorage.setItem(key,JSON.stringify(events));
+
+loadEvents();
+
+}
+
+function loadEvents(){
+
+let key="events_"+currentUser;
+
+let events=JSON.parse(localStorage.getItem(key)||"[]");
+
+let html="<h3>Tus eventos</h3>";
+
+events.forEach(e=>{
+
+html+=e.date+" - "+e.event+"<br>";
+
+});
+
+document.getElementById("events").innerHTML=html;
+
+}
+
+function exportEvents(){
+
+let key="events_"+currentUser;
+
+let data=localStorage.getItem(key);
+
+navigator.clipboard.writeText(data);
+
+alert("Eventos copiados, puedes compartirlos");
+
+}
+
+function createCalendar(){
+
+let months=[
+"Enero","Febrero","Marzo","Abril","Mayo","Junio",
+"Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"
+];
+
+let daysInMonth=[31,28,31,30,31,30,31,31,30,31,30,31];
+
+let calendar="";
+
+for(let m=0;m<12;m++){
+
+calendar+="<h2>"+months[m]+" 2026</h2>";
+
+calendar+="<table><tr>";
+
+let week=["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+
+week.forEach(d=>{
+calendar+="<th>"+d+"</th>";
+});
+
+calendar+="</tr><tr>";
+
+let firstDay=new Date(2026,m,1).getDay();
+
+firstDay=(firstDay+6)%7;
+
+for(let i=0;i<firstDay;i++){
+calendar+="<td></td>";
+}
+
+for(let d=1;d<=daysInMonth[m];d++){
+
+let dayIndex=(firstDay+d-1)%7;
+
+calendar+="<td>"+d+"</td>";
+
+if(dayIndex===6){
+calendar+="</tr><tr>";
+}
+
+}
+
+calendar+="</tr></table>";
+
+}
+
+document.getElementById("calendar").innerHTML=calendar;
+
+}
+
+</script>
+
+</body>
+</html>
